@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Organized Task Planner for Efficient Living</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ===== CSS ===== -->
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      padding: 20px 22px 24px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .app-header h1 {
+      font-size: 22px;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .today {
+      font-size: 13px;
+      color: #6b7280;
+      text-align: right;
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.4;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .stat-box strong {
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .task-input {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .task-input input[type="text"],
+    .task-input input[type="date"],
+    .task-input select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+    }
+
+    .task-input input[type="text"] {
+      flex: 2;
+      min-width: 180px;
+    }
+
+    .task-input input[type="date"] {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .task-input select {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .task-input button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .task-input button:hover {
+      background: #1d4ed8;
+    }
+
+    .lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .list-header span {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    ul {
+      list-style: none;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    li {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 8px 9px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .task-main input[type="checkbox"] {
+      margin-top: 2px;
+    }
+
+    .task-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-title {
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .task-meta {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .badge-high {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-low {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-small {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+
+    .btn-restore {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .btn-restore:hover {
+      background: #bae6fd;
+    }
+
+    .completed .task-title {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+
+    .empty-text {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .top-row,
+      .lists {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <h1>Organized Task Planner</h1>
+        <div class="subtitle">Efficient Living • Daily Planning</div>
+      </div>
+      <div class="today" id="todayText"></div>
+    </header>
+
+    <section class="top-row">
+      <div class="card">
+        <h2>Why plan your day?</h2>
+        <p>
+          A simple planner helps you capture tasks, prioritize them, and finish what matters
+          first instead of feeling busy but unproductive.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Today’s Stats</h2>
+        <div class="stats">
+          <div class="stat-box">
+            <span>Total</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Pending</span>
+            <strong id="statPending">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Completed</span>
+            <strong id="statCompleted">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="task-input">
+      <input
+        type="text"
+        id="taskText"
+        placeholder="What do you want to accomplish?"
+      />
+      <input type="date" id="taskDue" />
+      <select id="taskPriority">
+        <option value="low">Low priority</option>
+        <option value="medium">Medium priority</option>
+        <option value="high">High priority</option>
+      </select>
+      <button id="addTaskBtn">Add Task</button>
+    </section>
+
+    <section class="lists">
+      <div class="card">
+        <div class="list-header">
+          <h2>Planned Tasks</h2>
+          <span id="pendingCountLabel">0 items</span>
+        </div>
+        <ul id="pendingList"></ul>
+        <div class="empty-text" id="pendingEmpty">
+          No tasks yet. Add your first task above.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <h2>Completed Tasks</h2>
+          <span id="completedCountLabel">0 items</span>
+        </div>
+        <ul id="completedList"></ul>
+        <div class="empty-text" id="completedEmpty">
+          Nothing completed yet. Check off tasks as you finish them.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== JavaScript ===== -->
+  <script>
+    const taskText = document.getElementById("taskText");
+    const taskDue = document.getElementById("taskDue");
+    const taskPriority = document.getElementById("taskPriority");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+
+    const pendingList = document.getElementById("pendingList");
+    const completedList = document.getElementById("completedList");
+
+    const statTotal = document.getElementById("statTotal");
+    const statPending = document.getElementById("statPending");
+    const statCompleted = document.getElementById("statCompleted");
+    const pendingCountLabel = document.getElementById("pendingCountLabel");
+    const completedCountLabel = document.getElementById("completedCountLabel");
+    const pendingEmpty = document.getElementById("pendingEmpty");
+    const completedEmpty = document.getElementById("completedEmpty");
+    const todayText = document.getElementById("todayText");
+
+    let tasks = [];
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "No deadline";
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return "No deadline";
+      const options = { day: "2-digit", month: "short" };
+      return d.toLocaleDateString(undefined, options);
+    }
+
+    function updateStats() {
+      const pendingTasks = tasks.filter(t => !t.completed);
+      const completedTasks = tasks.filter(t => t.completed);
+
+      statTotal.textContent = tasks.length;
+      statPending.textContent = pendingTasks.length;
+      statCompleted.textContent = completedTasks.length;
+
+      pendingCountLabel.textContent =
+        pendingTasks.length + (pendingTasks.length === 1 ? " item" : " items");
+      completedCountLabel.textContent =
+        completedTasks.length + (completedTasks.length === 1 ? " item" : " items");
+
+      pendingEmpty.style.display = pendingTasks.length ? "none" : "block";
+      completedEmpty.style.display = completedTasks.length ? "none" : "block";
+    }
+
+    function saveTasks() {
+      localStorage.setItem("organizedTaskPlannerTasks", JSON.stringify(tasks));
+    }
+
+    function createTaskItem(task) {
+      const li = document.createElement("li");
+      if (task.completed) li.classList.add("completed");
+
+      const main = document.createElement("div");
+      main.className = "task-main";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = task.completed;
+      checkbox.addEventListener("change", () => toggleTask(task.id));
+
+      const textWrap = document.createElement("div");
+      textWrap.className = "task-text";
+
+      const title = document.createElement("div");
+      title.className = "task-title";
+      title.textContent = task.text;
+
+      const meta = document.createElement("div");
+      meta.className = "task-meta";
+      const dueText = "Due: " + formatDate(task.due);
+
+      const priorityBadge = document.createElement("span");
+      priorityBadge.className = "badge badge-" + task.priority;
+      priorityBadge.textContent = task.priority.toUpperCase() + " P";
+
+      meta.textContent = dueText + " • ";
+      meta.appendChild(priorityBadge);
+
+      textWrap.appendChild(title);
+      textWrap.appendChild(meta);
+
+      main.appendChild(checkbox);
+      main.appendChild(textWrap);
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+
+      const btn = document.createElement("button");
+      btn.className = "btn-small " + (task.completed ? "btn-restore" : "btn-delete");
+      btn.textContent = task.completed ? "Delete" : "Remove";
+      btn.addEventListener("click", () => deleteTask(task.id));
+
+      actions.appendChild(btn);
+
+      li.appendChild(main);
+      li.appendChild(actions);
+
+      return li;
+    }
+
+    function renderTasks() {
+      pendingList.innerHTML = "";
+      completedList.innerHTML = "";
+
+      const pendingTasks = tasks.filter(t => !t.completed);
+      const completedTasks = tasks.filter(t => t.completed);
+
+      pendingTasks.forEach(t => pendingList.appendChild(createTaskItem(t)));
+      completedTasks.forEach(t => completedList.appendChild(createTaskItem(t)));
+
+      updateStats();
+      saveTasks();
+    }
+
+    function addTask() {
+      const text = taskText.value.trim();
+      if (!text) {
+        alert("Please enter a task.");
+        return;
+      }
+
+      const newTask = {
+        id: Date.now(),
+        text,
+        due: taskDue.value,
+        priority: taskPriority.value,
+        completed: false
+      };
+
+      tasks.push(newTask);
+      taskText.value = "";
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t =>
+        t.id === id ? { ...t, completed: !t.completed } : t
+      );
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      renderTasks();
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem("organizedTaskPlannerTasks");
+      if (saved) {
+        try {
+          tasks = JSON.parse(saved) || [];
+        } catch {
+          tasks = [];
+        }
+      }
+      renderTasks();
+    }
+
+    function setToday() {
+      const now = new Date();
+      const options = {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      };
+      todayText.textContent = now.toLocaleDateString(undefined, options);
+      const isoToday = now.toISOString().slice(0, 10);
+      taskDue.value = isoToday;
+    }
+
+    addTaskBtn.addEventListener("click", addTask);
+    taskText.addEventListener("keypress", e => {
+      if (e.key === "Enter") addTask();
+    });
+
+    setToday();
+    loadTasks();
+  </script>
+</body>
+</html>
